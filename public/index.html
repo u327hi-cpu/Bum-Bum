@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Bum Bum – Angebote, Lieferservice und Kundenkonto.">
+  <meta name="theme-color" content="#2b32d9">
+  <title>Bum Bum</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f5ff;
+      --card: #fff;
+      --text: #14163a;
+      --blue: #2b32d9;
+      --yellow: #ffd60a;
+      --line: #d5d9f5;
+      font-family: system-ui, sans-serif;
+      box-sizing: border-box;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #0e1030;
+        --card: #1a1d4a;
+        --text: #eef0ff;
+        --line: #343877;
+      }
+    }
+    *, *::before, *::after { box-sizing: inherit; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 500 16px/1.45 system-ui, sans-serif; }
+    main { max-width: 480px; margin: auto; padding: 16px; }
+    header {
+      padding: 28px 20px; color: #fff; text-align: center; border-radius: 28px;
+      background: linear-gradient(135deg, #2b32d9, #7a2bd9); box-shadow: 0 10px 28px #2b32d955;
+    }
+    h1 { margin: 0; color: var(--yellow); font-size: 3.6rem; font-weight: 900; line-height: 1; letter-spacing: -.03em; }
+    #zeit { margin-top: 12px; color: var(--yellow); font-size: 2.6rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    #wechsel { margin-top: 12px; font-size: .85rem; }
+    section { margin-top: 14px; padding: 20px; border-radius: 22px; background: var(--card); box-shadow: 0 6px 20px #14163a1a; }
+    h2 { margin: 0 0 10px; font-size: 1.3rem; font-weight: 800; }
+    input, button, select, textarea { width: 100%; margin-top: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; font: inherit; }
+    input, select, textarea { color: var(--text); background: var(--bg); }
+    button { min-height: 50px; border: 0; color: #fff; background: var(--blue); cursor: pointer; font-weight: 800; transition: transform .1s; }
+    button:active { transform: scale(.98); }
+    button.secondary { color: var(--text); border: 1px solid var(--line); background: transparent; }
+    button.gold { color: #14163a; background: var(--yellow); }
+    .sale { color: #14163a; background: var(--yellow); text-align: center; }
+    .sale h2 { font-size: 1.1rem; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    li:last-child { border-bottom: 0; }
+    li button { width: auto; min-height: 40px; margin: 0; padding: 8px 12px; }
+    .product { display: block; padding: 14px; border: 0; border-radius: 16px; background: var(--bg); }
+    .product strong { display: block; margin-bottom: 5px; font-size: 1.1rem; }
+    .price-row { display: flex; justify-content: space-between; gap: 8px; }
+    s { margin-right: 8px; opacity: .6; }
+    [hidden] { display: none !important; }
+    .status { min-height: 1.45em; }
+    label { display: block; margin-top: 10px; }
+    label input { display: block; }
+    @media (max-width: 360px) { h1 { font-size: 3rem; } main { padding: 12px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Bum Bum</h1>
+      <div id="zeit" aria-live="off"></div>
+      <div id="tag"></div>
+      <div id="offen"></div>
+      <div id="zeiten"></div>
+      <div>📍 <a id="ort" target="_blank" rel="noopener noreferrer" style="color:#fff"></a></div>
+    </header>
+    <button id="wechsel" class="secondary" type="button"></button>
+
+    <div id="kundenansicht">
+      <section class="sale">
+        <h2>Black Friday bei Bum Bum</h2>
+        <span id="sale"></span>
+      </section>
+      <section id="konto">
+        <h2>Dein Konto</h2>
+        <input id="name" autocomplete="username" maxlength="40" placeholder="Name">
+        <input id="passwort" type="password" autocomplete="current-password" placeholder="Passwort (mind. 12 Zeichen)">
+        <button id="anmelden" type="button">Anmelden</button>
+        <button id="registrieren" class="secondary" type="button">Konto erstellen</button>
+        <p id="konto-meldung" class="status" role="status"></p>
+      </section>
+      <div id="shop" hidden>
+        <section>
+          <h2 id="hallo"></h2>
+          <div id="status"></div>
+          <p id="premium"></p>
+          <button id="abmelden" class="secondary" type="button">Abmelden</button>
+        </section>
+        <section>
+          <h2>Angebote</h2>
+          <ul id="liste"></ul>
+        </section>
+        <section>
+          <h2>Lieferservice</h2>
+          <label>Produkt<select id="produkt"></select></label>
+          <label>Größe
+            <select id="groesse">
+              <option value="0">Klein</option>
+              <option value="1">Mittel</option>
+              <option value="2">Groß</option>
+            </select>
+          </label>
+          <label>Lieferadresse<input id="adresse" autocomplete="street-address" maxlength="250" placeholder="Straße, Hausnummer, Ort"></label>
+          <button id="bestellen" type="button">Liefern lassen</button>
+          <p id="bestell-meldung" class="status" role="status"></p>
+        </section>
+      </div>
+    </div>
+
+    <section id="entwickler" hidden>
+      <h2>Entwickler-Version</h2>
+      <div id="admin-login">
+        <p>Melde dich mit dem geschützten Entwicklerkonto an.</p>
+        <input id="admin-name" autocomplete="username" placeholder="Entwicklername">
+        <input id="admin-passwort" type="password" autocomplete="current-password" placeholder="Entwicklerpasswort">
+        <button id="admin-anmelden" type="button">Öffnen</button>
+        <p id="admin-meldung" class="status" role="status"></p>
+      </div>
+      <div id="admin-panel" hidden>
+        <p id="admin-hallo"></p>
+        <label>Laden jetzt
+          <select id="modus">
+            <option value="auto">Automatisch nach Zeiten</option>
+            <option value="auf">Offen</option>
+            <option value="zu">Geschlossen</option>
+          </select>
+        </label>
+        <fieldset style="border:0;padding:0;margin:12px 0">
+          <legend>Öffnungstage</legend>
+          <div id="tage"></div>
+        </fieldset>
+        <label>Von<input id="von" type="time"></label>
+        <label>Bis<input id="bis" type="time"></label>
+        <label>Aufpreis je Größe (€)<input id="step" type="number" min="0" step="0.1"></label>
+        <label>Adresse des Ladens<input id="laden-adresse" maxlength="250" placeholder="Straße, Hausnummer, Ort"></label>
+        <label>Rabatt normal (%)<input id="r1" type="number" min="0" max="100"></label>
+        <label>Rabatt Premium (%)<input id="r2" type="number" min="0" max="100"></label>
+        <label>Produkte (je Zeile: Name;Preis für Klein)
+          <textarea id="produkte" rows="6"></textarea>
+        </label>
+        <button id="sichern" type="button">Änderungen speichern</button>
+        <p id="save-meldung" class="status" role="status"></p>
+        <h2>Kunden</h2>
+        <ul id="kunden"></ul>
+        <h2>Bestellungen</h2>
+        <ul id="bestellungen"></ul>
+        <button id="admin-abmelden" class="secondary" type="button">Abmelden</button>
+      </div>
+    </section>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    })[char]);
+    const euro = (value) => Number(value).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+    let settings;
+    let currentUser = null;
+    let isAdmin = false;
+
+    async function api(path, options = {}) {
+      const response = await fetch(path, {
+        credentials: "same-origin",
+        headers: { "content-type": "application/json", ...options.headers },
+        ...options,
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Die Anfrage ist fehlgeschlagen.");
+      return data;
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const currentTime = now.toTimeString().slice(0, 5);
+      const days = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+      const open = settings.modus === "auto"
+        ? settings.tage.includes(now.getDay()) && currentTime >= settings.von && currentTime < settings.bis
+        : settings.modus === "auf";
+      $("zeit").textContent = now.toLocaleTimeString("de-DE");
+      $("tag").textContent = now.toLocaleDateString("de-DE", {
+        weekday: "long", day: "numeric", month: "long", year: "numeric",
+      });
+      $("offen").textContent = open ? "🟢 Jetzt geöffnet" : "🔴 Jetzt geschlossen";
+      $("zeiten").textContent = [...settings.tage].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7))
+        .map((day) => days[day]).join(", ") + `, ${settings.von}–${settings.bis} Uhr`;
+      $("ort").textContent = settings.ort || "Adresse folgt";
+      if (settings.ort) {
+        $("ort").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(settings.ort);
+      } else {
+        $("ort").removeAttribute("href");
+      }
+    }
+
+    function renderShop() {
+      $("sale").textContent = `Mit Konto ${settings.r1} % Rabatt, als Premium-Kunde ${settings.r2} %.`;
+      $("konto").hidden = Boolean(currentUser);
+      $("shop").hidden = !currentUser || isAdmin;
+      if (!currentUser || isAdmin) return;
+      $("hallo").textContent = "Hallo, " + currentUser.username;
+      $("status").textContent = currentUser.premium ? "Du bist Premium-Kunde ★" : "Du bist normaler Kunde.";
+      $("premium").textContent = currentUser.premium ? "" : "Premium ist kostenpflichtig. Frag im Laden, wir schalten dich frei.";
+      $("produkt").innerHTML = settings.waren.map((item, index) =>
+        `<option value="${index}">${escapeHtml(item.name)}</option>`).join("");
+      const discount = currentUser.premium ? settings.r2 : settings.r1;
+      $("liste").innerHTML = settings.waren.map((item) =>
+        `<li class="product"><strong>${escapeHtml(item.name)}</strong>` +
+        ["Klein", "Mittel", "Groß"].map((size, index) => {
+          const regular = item.price + index * settings.step;
+          return `<div class="price-row"><span>${size}</span><span><s>${euro(regular)}</s><b>${euro(regular * (1 - discount / 100))}</b></span></div>`;
+        }).join("") + "</li>").join("");
+    }
+
+    async function loadAdminData() {
+      const [customers, orders] = await Promise.all([api("/api/customers"), api("/api/orders")]);
+      $("kunden").innerHTML = customers.map((customer) =>
+        `<li><span>${escapeHtml(customer.username)}</span>` +
+        `<button class="${customer.premium ? "secondary" : "gold"}" data-customer="${customer.id}" data-premium="${!customer.premium}">` +
+        `${customer.premium ? "Premium entziehen" : "Premium freischalten"}</button></li>`).join("") ||
+        "<li>Noch keine Kunden.</li>";
+      $("bestellungen").innerHTML = orders.map((order) =>
+        `<li><span><b>${escapeHtml(order.kunde)}</b>: ${escapeHtml(order.item)} (${escapeHtml(order.size)}), ${euro(order.price)}<br>` +
+        `${escapeHtml(order.address)} · ${escapeHtml(order.status)}</span>` +
+        (order.status === "open" ? `<button class="secondary" data-order="${escapeHtml(order.id)}">Erledigt</button>` : "") +
+        "</li>").join("") || "<li>Keine Bestellungen.</li>";
+    }
+
+    function renderSettingsForm() {
+      $("modus").value = settings.modus;
+      $("von").value = settings.von;
+      $("bis").value = settings.bis;
+      $("step").value = settings.step;
+      $("laden-adresse").value = settings.ort;
+      $("r1").value = settings.r1;
+      $("r2").value = settings.r2;
+      $("produkte").value = settings.waren.map((item) => `${item.name};${item.price}`).join("\n");
+      const days = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+      $("tage").innerHTML = days.map((label, index) => {
+        const day = (index + 1) % 7;
+        return `<label style="display:inline-block;margin:4px 10px 4px 0"><input type="checkbox" value="${day}"` +
+          `${settings.tage.includes(day) ? " checked" : ""} style="width:auto;margin-right:5px">${label}</label>`;
+      }).join("");
+    }
+
+    async function setUser(user, admin = false) {
+      currentUser = user;
+      isAdmin = admin;
+      renderShop();
+      $("admin-login").hidden = admin;
+      $("admin-panel").hidden = !admin;
+      if (admin) {
+        $("admin-hallo").textContent = "Angemeldet als " + user.username;
+        renderSettingsForm();
+        await loadAdminData();
+      }
+    }
+
+    function showView() {
+      const adminView = location.hash === "#entwickler";
+      $("kundenansicht").hidden = adminView;
+      $("entwickler").hidden = !adminView;
+      $("wechsel").textContent = adminView ? "Zur Kunden-Version" : "Zur Entwickler-Version";
+      $("admin-meldung").textContent = "";
+      $("admin-name").value = "";
+      $("admin-passwort").value = "";
+      $("admin-login").hidden = isAdmin;
+      $("admin-panel").hidden = !isAdmin;
+    }
+
+    $("anmelden").addEventListener("click", async () => {
+      $("konto-meldung").textContent = "";
+      try {
+        const result = await api("/api/login", {
+          method: "POST",
+          body: JSON.stringify({ username: $("name").value, password: $("passwort").value }),
+        });
+        $("passwort").value = "";
+        await setUser(result.user, Boolean(result.admin));
+      } catch (error) {
+        $("konto-meldung").textContent = error.message;
+      }
+    });
+
+    $("registrieren").addEventListener("click", async () => {
+      $("konto-meldung").textContent = "";
+      try {
+        const result = await api("/api/signup", {
+          method: "POST",
+          body: JSON.stringify({ username: $("name").value, password: $("passwort").value }),
+        });
+        $("passwort").value = "";
+        await setUser(result.user);
+      } catch (error) {
+        $("konto-meldung").textContent = error.message;
+      }
+    });
+
+    $("admin-anmelden").addEventListener("click", async () => {
+      $("admin-meldung").textContent = "";
+      try {
+        const result = await api("/api/admin-login", {
+          method: "POST",
+          body: JSON.stringify({ username: $("admin-name").value, password: $("admin-passwort").value }),
+        });
+        if (!result.admin) throw new Error("Dieses Konto hat keinen Entwicklerzugriff.");
+        $("admin-passwort").value = "";
+        await setUser(result.user, true);
+      } catch (error) {
+        $("admin-meldung").textContent = error.message;
+      }
+    });
+
+    async function logout() {
+      await api("/api/logout", { method: "POST", body: "{}" });
+      currentUser = null;
+      isAdmin = false;
+      renderShop();
+      showView();
+    }
+    $("abmelden").addEventListener("click", logout);
+    $("admin-abmelden").addEventListener("click", logout);
+
+    $("bestellen").addEventListener("click", async () => {
+      $("bestell-meldung").textContent = "";
+      try {
+        const result = await api("/api/orders", {
+          method: "POST",
+          body: JSON.stringify({
+            product: Number($("produkt").value),
+            size: Number($("groesse").value),
+            address: $("adresse").value,
+          }),
+        });
+        $("bestell-meldung").textContent = `Bestellt für ${euro(result.price)}.`;
+      } catch (error) {
+        $("bestell-meldung").textContent = error.message;
+      }
+    });
+
+    $("sichern").addEventListener("click", async () => {
+      $("save-meldung").textContent = "";
+      const products = $("produkte").value.split("\n").filter((line) => line.trim()).map((line) => {
+        const separator = line.lastIndexOf(";");
+        return {
+          name: (separator < 0 ? line : line.slice(0, separator)).trim(),
+          price: Number((separator < 0 ? "" : line.slice(separator + 1)).trim().replace(",", ".")),
+        };
+      });
+      const updated = {
+        waren: products,
+        r1: Number($("r1").value),
+        r2: Number($("r2").value),
+        step: Number($("step").value),
+        tage: [...$("tage").querySelectorAll(":checked")].map((input) => Number(input.value)),
+        von: $("von").value,
+        bis: $("bis").value,
+        modus: $("modus").value,
+        ort: $("laden-adresse").value.trim(),
+      };
+      try {
+        await api("/api/settings", { method: "PUT", body: JSON.stringify(updated) });
+        settings = updated;
+        updateClock();
+        renderShop();
+        $("save-meldung").textContent = "Gespeichert.";
+      } catch (error) {
+        $("save-meldung").textContent = error.message;
+      }
+    });
+
+    $("kunden").addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-customer]");
+      if (!button) return;
+      try {
+        await api(`/api/customers/${button.dataset.customer}/premium`, {
+          method: "PATCH",
+          body: JSON.stringify({ premium: button.dataset.premium === "true" }),
+        });
+        await loadAdminData();
+      } catch (error) {
+        $("save-meldung").textContent = error.message;
+      }
+    });
+
+    $("bestellungen").addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-order]");
+      if (!button) return;
+      try {
+        await api(`/api/orders/${button.dataset.order}/complete`, { method: "PATCH", body: "{}" });
+        await loadAdminData();
+      } catch (error) {
+        $("save-meldung").textContent = error.message;
+      }
+    });
+
+    $("wechsel").addEventListener("click", () => {
+      location.hash = location.hash === "#entwickler" ? "kunde" : "entwickler";
+    });
+    addEventListener("hashchange", showView);
+
+    async function start() {
+      try {
+        settings = await api("/api/settings");
+        updateClock();
+        setInterval(updateClock, 1000);
+        const session = await api("/api/me");
+        if (session.user) await setUser(session.user, Boolean(session.admin));
+        showView();
+      } catch (error) {
+        document.querySelector("main").innerHTML =
+          `<section><h1 style="font-size:2rem;color:var(--blue)">Bum Bum</h1><p>${escapeHtml(error.message)}</p>` +
+          "<p>Die Anwendung ist noch nicht eingerichtet. Siehe Setup-Anleitung im Repository.</p></section>";
+      }
+    }
+    start();
+  </script>
+</body>
+</html>
